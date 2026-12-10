@@ -18,6 +18,29 @@ def test_get_item_not_found_returns_none(db):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+import repository
+
+
+def test_get_item_sample_db_item_2(sample_db):
+    item = repository.get_item(sample_db, 2)
+    assert item is not None
+    assert item["category"] == "水壺"
+    assert item["location"] == "餐廳"
+    assert item["status"] == "待認領"
+
+
+def test_find_items_by_category_umbrella(sample_db):
+    items = repository.find_items(sample_db, category="雨傘")
+    item_ids = [it["id"] for it in items]
+    assert item_ids == [1, 3]
+
+
+def test_mark_claimed_updates_status(sample_db):
+    ok = repository.mark_claimed(sample_db, 1, "王小明")
+    assert ok is True
+    item = repository.get_item(sample_db, 1)
+    assert item["status"] == "已認領"
+
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
