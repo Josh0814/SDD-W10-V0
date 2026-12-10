@@ -23,6 +23,18 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
+def to_halfwidth_digits(text):
+    """W12 新增：把全形數字（０～９）換成半形（0～9），例如「３號」→「3號」。"""
+    table = str.maketrans("０１２３４５６７８９", "1234567890")
+    return text.translate(table)
 
+# ---------------- W12 第一輪 ----------------
+@pytest.mark.parametrize("text, expected", [
+    ("我要認領３號", "我要認領3號"),
+    ("認領１２號", "認領12號"),
+    ("沒有數字", "沒有數字"),
+])
+def test_w12_to_halfwidth_digits(text, expected):
+    assert ai_parser.to_halfwidth_digits(text) == expected
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
