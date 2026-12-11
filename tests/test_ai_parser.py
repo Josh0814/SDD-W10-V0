@@ -38,3 +38,13 @@ def test_w12_to_halfwidth_digits(text, expected):
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
 
 
+
+
+# --- 補齊 mutant 邊界測試 (0C) ---
+def test_bonus_a1_item_id_from_user_text():
+    res = ai_parser.parse_reply("認領|未知|未知", "我要認領3號")
+    assert res["item_id"] == 3
+
+def test_bonus_a2_first_category_wins():
+    res = ai_parser.parse_reply("查詢|雨傘水壺|圖書館", "找雨傘")
+    assert res["category"] == "雨傘"
