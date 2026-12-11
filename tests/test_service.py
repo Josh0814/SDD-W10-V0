@@ -27,3 +27,16 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
 def test_w12_count_waiting(sample_db):
     assert service.count_waiting(sample_db) == 3
+
+# --- 補齊 mutant 邊界測試 (0B) ---
+def test_bonus_s1_max_claims_limit(sample_db):
+    assert service.claim(sample_db, 1, "王小明")["ok"] is True
+    assert service.claim(sample_db, 2, "王小明")["ok"] is True
+    assert service.claim(sample_db, 3, "王小明")["ok"] is False
+
+def test_bonus_s2_description_length_limit(db):
+    assert service.report_found(db, "水壺", "教室", "藍" * 50)["ok"] is True
+    assert service.report_found(db, "水壺", "教室", "藍" * 51)["ok"] is False
+
+def test_bonus_s3_invalid_location_rejected(db):
+    assert service.report_found(db, "水壺", "月球")["ok"] is False

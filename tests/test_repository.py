@@ -50,3 +50,18 @@ def test_w12_category_stats_after_claim(sample_db):
     assert stats["雨傘"]["總件數"] == 2
     assert stats["雨傘"]["已認領"] == 1
     assert stats["雨傘"]["待認領"] == 1
+
+# --- 補齊 mutant 邊界測試 (0A) ---
+def test_bonus_r1_stats_includes_empty_category(sample_db):
+    stats = {s["類別"]: s for s in repository.category_stats(sample_db)}
+    assert "鑰匙" in stats
+    assert stats["鑰匙"]["總件數"] == 0
+
+def test_bonus_r2_find_excludes_claimed(sample_db):
+    repository.mark_claimed(sample_db, 1, "王小明")
+    ids = [it["id"] for it in repository.find_items(sample_db, category="雨傘")]
+    assert 1 not in ids
+
+def test_bonus_r3_cannot_mark_claimed_twice(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "王小明") is True
+    assert repository.mark_claimed(sample_db, 1, "李小華") is False
