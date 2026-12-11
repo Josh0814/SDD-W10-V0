@@ -45,3 +45,30 @@ def test_bonus_s3_invalid_location_rejected(db):
 def test_w12_c1_count_waiting_after_claim(sample_db):
     service.claim(sample_db, 1, "王小明")
     assert service.count_waiting(sample_db) == 2
+
+# --- W12 第二輪：參數化測試 (0B) ---
+@pytest.mark.parametrize(
+    "category, location, description, expected_ok",
+    [
+        ("雨傘", "圖書館", "藍色摺疊傘", True),
+        ("水壺", "餐廳", "", True),
+        ("不存在的類別", "圖書館", "測試", False),
+        ("雨傘", "不存在的地點", "測試", False),
+    ],
+)
+def test_w12_c2_report_found_parametrize(db, category, location, description, expected_ok):
+    assert service.report_found(db, category, location, description)["ok"] is expected_ok
+
+
+@pytest.mark.parametrize(
+    "claim_sequence, expected_count",
+    [
+        ([], 3),
+        ([1], 2),
+        ([1, 2], 1),
+    ],
+)
+def test_w12_c2_count_waiting_after_claims(sample_db, claim_sequence, expected_count):
+    for item_id in claim_sequence:
+        service.claim(sample_db, item_id, "王小明")
+    assert service.count_waiting(sample_db) == expected_count
