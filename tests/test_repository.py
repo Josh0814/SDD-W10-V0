@@ -51,6 +51,30 @@ def test_w12_category_stats_after_claim(sample_db):
     assert stats["雨傘"]["已認領"] == 1
     assert stats["雨傘"]["待認領"] == 1
 
+
+# --- W12 第二輪：參數化測試 (0A) ---
+@pytest.mark.parametrize(
+    "item_id, expected_category, expected_location",
+    [
+        (1, "雨傘", "圖書館"),
+        (2, "水壺", "餐廳"),
+        (3, "雨傘", "教室"),
+    ],
+)
+def test_w12_c2_get_item_parametrize(sample_db, item_id, expected_category, expected_location):
+    item = repository.get_item(sample_db, item_id)
+    assert item is not None
+    assert item["category"] == expected_category
+    assert item["location"] == expected_location
+
+
+@pytest.mark.parametrize("invalid_id", [0, -1, 999])
+def test_w12_c2_get_item_invalid_ids(sample_db, invalid_id):
+    assert repository.get_item(sample_db, invalid_id) is None
+
+
+
+
 # --- 補齊 mutant 邊界測試 (0A) ---
 def test_bonus_r1_stats_includes_empty_category(sample_db):
     stats = {s["類別"]: s for s in repository.category_stats(sample_db)}
