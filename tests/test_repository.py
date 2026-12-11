@@ -65,3 +65,4 @@ def test_bonus_r2_find_excludes_claimed(sample_db):
 def test_bonus_r3_cannot_mark_claimed_twice(sample_db):
     assert repository.mark_claimed(sample_db, 1, "王小明") is True
     assert repository.mark_claimed(sample_db, 1, "李小華") is False
+
