@@ -48,3 +48,21 @@ def test_bonus_a1_item_id_from_user_text():
 def test_bonus_a2_first_category_wins():
     res = ai_parser.parse_reply("查詢|雨傘水壺|圖書館", "找雨傘")
     assert res["category"] == "雨傘"
+
+# --- W12 第二輪：參數化測試 (0C) ---
+@pytest.mark.parametrize(
+    "ai_reply, user_text, expected_action, expected_category, expected_location",
+    [
+        ("登記|雨傘|圖書館", "我在圖書館撿到一把黑傘", "登記", "雨傘", "圖書館"),
+        ("查詢|水壺|餐廳", "請問餐廳有水壺嗎", "查詢", "水壺", "餐廳"),
+        ("認領|未知|未知", "我要認領2號", "認領", "未知", "未知"),
+        ("格式完全錯誤的回覆", "你好", "未知", "未知", "未知"),
+    ],
+)
+def test_w12_c2_parse_reply_parametrize(
+    ai_reply, user_text, expected_action, expected_category, expected_location
+):
+    res = ai_parser.parse_reply(ai_reply, user_text)
+    assert res["action"] == expected_action
+    assert res["category"] == expected_category
+    assert res["location"] == expected_location
