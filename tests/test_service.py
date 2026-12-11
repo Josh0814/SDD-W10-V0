@@ -40,3 +40,8 @@ def test_bonus_s2_description_length_limit(db):
 
 def test_bonus_s3_invalid_location_rejected(db):
     assert service.report_found(db, "水壺", "月球")["ok"] is False
+
+# --- W12 第一輪 (0B) ---
+def test_w12_c1_count_waiting_after_claim(sample_db):
+    service.claim(sample_db, 1, "王小明")
+    assert service.count_waiting(sample_db) == 2
